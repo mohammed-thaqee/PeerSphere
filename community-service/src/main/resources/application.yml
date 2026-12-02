@@ -1,0 +1,48 @@
+server:
+  port: ${SERVER_PORT:8083}
+
+spring:
+  application:
+    name: community-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/community_db}
+    username: ${DB_USERNAME:community}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    publisher-confirm-type: correlated
+
+peersphere:
+  events:
+    # Sends saved events to RabbitMQ. If the broker is down they wait and are sent later.
+    relay-enabled: ${EVENTS_RELAY_ENABLED:true}
+  jwt:
+    issuer: ${JWT_ISSUER:peersphere-identity}
+    jwk-set-uri: ${JWT_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+  identity:
+    base-url: ${IDENTITY_URL:http://localhost:8081}
+
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:false}
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  health:
+    # The service should report UP even while RabbitMQ is down.
+    rabbit:
+      enabled: false
