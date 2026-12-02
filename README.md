@@ -9,9 +9,6 @@ Java 21, Spring Boot 4.2.0, Spring Cloud 2026.0.0, PostgreSQL.
 | Community | community-service | 8083 | community_db |
 | Contribution | contribution-service | 8084 | contribution_db |
 
-> **Status:** Identity, Learning and Community compile, pass their tests and run. The Contribution
-> Service and the RabbitMQ publishing added to Learning and Community have not been compiled or tested yet.
-> If a test fails, send the error output.
 
 ## Run locally (no Docker)
 Needs JDK 21, Maven 3.9+ and PostgreSQL.
