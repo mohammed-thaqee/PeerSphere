@@ -297,3 +297,18 @@ Service addresses can be changed with `IDENTITY_URL`, `LEARNING_URL`, `COMMUNITY
 A Eureka registry. The services are set to not register (`EUREKA_ENABLED=false`), so you do not need it
 locally; the gateway uses the fixed addresses above. Run `DiscoveryServerApplication` and set
 `EUREKA_ENABLED=true` on the services only if you want to show service discovery in the project demo.
+
+## Frontend (React, port 5173)
+Needs Node.js 20 or newer (`node --version`). It talks only to the API Gateway on port 8080.
+
+1. Start RabbitMQ, the four services and the API Gateway.
+2. In a terminal, from the `frontend` folder: `npm install`, then `npm run dev`.
+3. Open http://localhost:5173.
+
+To point the app at another gateway address, copy `.env.example` to `.env` and change `VITE_API_URL`.
+The gateway's `CORS_ALLOWED_ORIGINS` must include the address the frontend runs on (default: ports 5173 and 3000).
+
+Pages: sign in and register, home (points ring, badges, recent points), questions with answers, votes and accept,
+classes, communities (posts, events, members), mentorship (find a mentor, incoming and sent requests),
+volunteering (sign up, submit hours, coordinator review), leaderboard, my profile, member profiles, and admin
+(approve accounts, change roles, point rules, subjects).
