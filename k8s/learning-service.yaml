@@ -1,0 +1,86 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: learning-service
+  namespace: peersphere
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: learning-service
+  template:
+    metadata:
+      labels:
+        app: learning-service
+    spec:
+      containers:
+        - name: learning-service
+          image: peersphere-learning:1.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8082
+          env:
+            - name: SERVER_PORT
+              value: "8082"
+            - name: DB_URL
+              value: "jdbc:postgresql://postgres:5432/learning_db"
+            - name: DB_USERNAME
+              value: "learning"
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: peersphere-secrets
+                  key: db-password
+            - name: RABBITMQ_HOST
+              value: "rabbitmq"
+            - name: RABBITMQ_PORT
+              value: "5672"
+            - name: RABBITMQ_USERNAME
+              value: "peersphere"
+            - name: RABBITMQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: peersphere-secrets
+                  key: db-password
+            - name: JWT_ISSUER
+              value: "peersphere-identity"
+            - name: JWT_JWKS_URI
+              value: "http://identity-service:8081/.well-known/jwks.json"
+            - name: EUREKA_ENABLED
+              value: "false"
+            - name: EVENTS_RELAY_ENABLED
+              value: "true"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8082
+            initialDelaySeconds: 40
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8082
+            initialDelaySeconds: 70
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: learning-service
+  namespace: peersphere
+spec:
+  selector:
+    app: learning-service
+  ports:
+    - port: 8082
+      targetPort: 8082
+  type: ClusterIP

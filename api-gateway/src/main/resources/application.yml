@@ -44,3 +44,8 @@ management:
     health:
       probes:
         enabled: true
+
+peersphere:
+  jwt:
+    issuer: ${JWT_ISSUER:peersphere-identity}
+    jwk-set-uri: ${JWT_JWKS_URI:http://identity-service:8081/.well-known/jwks.json}
