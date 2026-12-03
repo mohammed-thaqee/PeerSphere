@@ -1,0 +1,84 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: contribution-service
+  namespace: peersphere
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: contribution-service
+  template:
+    metadata:
+      labels:
+        app: contribution-service
+    spec:
+      containers:
+        - name: contribution-service
+          image: peersphere-contribution:1.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8084
+          env:
+            - name: SERVER_PORT
+              value: "8084"
+            - name: DB_URL
+              value: "jdbc:postgresql://postgres:5432/contribution_db"
+            - name: DB_USERNAME
+              value: "contribution"
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: peersphere-secrets
+                  key: db-password
+            - name: RABBITMQ_HOST
+              value: "rabbitmq"
+            - name: RABBITMQ_PORT
+              value: "5672"
+            - name: RABBITMQ_USERNAME
+              value: "peersphere"
+            - name: RABBITMQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: peersphere-secrets
+                  key: db-password
+            - name: JWT_ISSUER
+              value: "peersphere-identity"
+            - name: JWT_JWKS_URI
+              value: "http://identity-service:8081/.well-known/jwks.json"
+            - name: EUREKA_ENABLED
+              value: "false"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8084
+            initialDelaySeconds: 40
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8084
+            initialDelaySeconds: 70
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: contribution-service
+  namespace: peersphere
+spec:
+  selector:
+    app: contribution-service
+  ports:
+    - port: 8084
+      targetPort: 8084
+  type: ClusterIP

@@ -1,0 +1,102 @@
+﻿
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: identity-service
+  namespace: peersphere
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: identity-service
+  template:
+    metadata:
+      labels:
+        app: identity-service
+    spec:
+      containers:
+        - name: identity-service
+          image: peersphere-identity:1.0
+          imagePullPolicy: Never
+
+          ports:
+            - containerPort: 8081
+
+          env:
+            - name: SERVER_PORT
+              value: "8081"
+
+            - name: DB_URL
+              value: "jdbc:postgresql://postgres:5432/identity_db"
+
+            - name: DB_USERNAME
+              value: "identity"
+
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: peersphere-secrets
+                  key: db-password
+
+            - name: EUREKA_ENABLED
+              value: "false"
+
+            - name: STUDENT_EMAIL_DOMAIN
+              value: "college.edu"
+
+            - name: JWT_ISSUER
+              value: "peersphere-identity"
+
+            - name: JWT_PRIVATE_KEY_PATH
+              value: "/app/keys/private.pem"
+
+            - name: JWT_PUBLIC_KEY_PATH
+              value: "/app/keys/public.pem"
+
+          volumeMounts:
+            - name: jwt-keys
+              mountPath: /app/keys
+              readOnly: true
+
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8081
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8081
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            timeoutSeconds: 5
+
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+
+      volumes:
+        - name: jwt-keys
+          secret:
+            secretName: identity-jwt-keys
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: identity-service
+  namespace: peersphere
+spec:
+  selector:
+    app: identity-service
+  ports:
+    - port: 8081
+      targetPort: 8081
+  type: ClusterIP
