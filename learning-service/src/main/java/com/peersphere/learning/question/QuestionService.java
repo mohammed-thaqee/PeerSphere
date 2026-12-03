@@ -117,6 +117,9 @@ public class QuestionService {
         Answer answer = answers.findById(answerId).orElseThrow(() -> notFound("Answer"));
         Question question = questions.findByIdForUpdate(answer.getQuestionId())
                 .orElseThrow(() -> notFound("Question"));
+        if (question.getAuthorId().equals(userId)) {
+            throw new ApiException(HttpStatus.FORBIDDEN,
+                    "You cannot answer your own question");}
         if (!question.getAuthorId().equals(userId)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Only the person who asked can accept an answer");
         }

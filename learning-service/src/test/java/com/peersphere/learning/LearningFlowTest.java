@@ -97,6 +97,16 @@ class LearningFlowTest {
     }
 
     @Test
+    void questionAuthorCannotAnswerOwnQuestion() throws Exception {
+        UUID asker = UUID.randomUUID();
+        String question = createQuestion(asker);
+
+        call(asker, post("/api/questions/" + question + "/answers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"body\":\"My own answer\"}"))
+                .andExpect(status().isForbidden());
+    }
+    @Test
     void repeatedUpvotesCountOnce() throws Exception {
         UUID author = UUID.randomUUID();
         UUID voter = UUID.randomUUID();
